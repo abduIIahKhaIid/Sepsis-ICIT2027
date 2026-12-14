@@ -10,7 +10,7 @@ the paper (run v6: full PhysioNet training sets A and B, 1,000 bootstrap resampl
 `notebooks/kaggle_run_v6.ipynb`). `paper/` holds the LaTeX source; `paper/make_tables.py` builds
 every table and every number in the text from `results/` and `config.yaml`, and
 `paper/provenance.md` lists each number with the file and row it came from. The PhysioNet data
-are not included; download them as described below. The script in `tests/` writes *synthetic*
+are not included; download them as described below. The script in `tests/` writes _synthetic_
 files only so that the code can be tested without the data; outputs from it go to folders ending
 in `_SYNTHETIC` and are not results.
 
@@ -41,19 +41,24 @@ Use the included notebook `colab_run.ipynb` (File → Upload notebook in Colab).
 
 1. **Runtime → Change runtime type → T4 GPU** (optional; XGBoost is faster on GPU, the rest runs on CPU).
 2. Upload `sepsis-icit2027.zip` to the Colab file pane, then:
+
 ```python
 !unzip -q -o sepsis-icit2027.zip -d /content
 %cd /content/sepsis-icit2027
 !pip install -q -r requirements.txt
 ```
+
 3. **Runtime → Restart session** (once, because the pinned numpy replaces Colab's).
 4. Mount Google Drive and use it for the data cache and checkpoints:
+
 ```python
 from google.colab import drive; drive.mount('/content/drive')
 %cd /content/sepsis-icit2027
 !mkdir -p /content/drive/MyDrive/icit_cache
 ```
+
 5. Download the data (first time only; about 40,000 small files):
+
 ```python
 !pip install -q awscli
 !aws s3 sync --no-sign-request --only-show-errors \
@@ -61,13 +66,14 @@ from google.colab import drive; drive.mount('/content/drive')
 !ls data/raw/training/training_setA | wc -l   # expect about 20,000
 !ls data/raw/training/training_setB | wc -l   # expect about 20,000
 ```
+
 If the bucket path ever changes, download the `training/` folder from
-https://physionet.org/content/challenge-2019/1.0.0/ and put it under `data/raw/`.
-6. Optional quick test: `!python run_all.py --subset 1000 --n-boot 50 --cache-dir /content/drive/MyDrive/icit_cache`
-7. Full run:
+https://physionet.org/content/challenge-2019/1.0.0/ and put it under `data/raw/`. 6. Optional quick test: `!python run_all.py --subset 1000 --n-boot 50 --cache-dir /content/drive/MyDrive/icit_cache` 7. Full run:
+
 ```python
 !python run_all.py --cache-dir /content/drive/MyDrive/icit_cache
 ```
+
 8. Download: `!zip -qr results_bundle.zip results figures`, then download the zip.
 
 ### If the run stops (Colab disconnect, session limit)
@@ -88,14 +94,14 @@ From the first real Colab run (T4 GPU), source hospital A: logistic regression 8
 (slowest for VM and VLM, which have the 78 measurement-process features) and XGBoost 100–240 s per
 arm. Logistic regression runs on the CPU only.
 
-| Stage | Approximate time |
-|---|---|
-| Data loading from .psv files (first time) | 2–5 min |
-| Models, source A | about 30 min |
-| Models, source B | about 30 min |
-| Bootstrap and figures (CPU) | about 25 min |
-| **Total on a T4 GPU runtime** | **about 1.5–2 h** |
-| Total on a CPU-only runtime | about 2.5–3.5 h |
+| Stage                                     | Approximate time  |
+| ----------------------------------------- | ----------------- |
+| Data loading from .psv files (first time) | 2–5 min           |
+| Models, source A                          | about 30 min      |
+| Models, source B                          | about 30 min      |
+| Bootstrap and figures (CPU)               | about 25 min      |
+| **Total on a T4 GPU runtime**             | **about 1.5–2 h** |
+| Total on a CPU-only runtime               | about 2.5–3.5 h   |
 
 Peak memory measured on a full-size synthetic dataset: about 5 GB (Colab provides about 12.7 GB).
 To redo only the evaluation and figures from cached predictions:
@@ -110,6 +116,7 @@ pip install -r requirements.txt
 python run_all.py --subset 1000 --n-boot 50   # quick test
 python run_all.py                             # full run
 ```
+
 Tested here on Python 3.13; all pinned packages also publish wheels for Python 3.11–3.12 (Colab).
 
 ## 3. What the pipeline does
@@ -119,20 +126,20 @@ Tested here on Python 3.13; all pinned packages also publish wheels for Python 3
    septic patients labelled from their first hour, hours dropped after onset.
 2. **Labels.** Onset = first hour with `SepsisLabel = 1` plus 6 h. A septic patient's hours at or
    after onset are dropped from training and evaluation (see design decision D3).
-3. **Features** at hour *t* use only data up to *t* (forward fill only, no back-fill, no stay-level
+3. **Features** at hour _t_ use only data up to _t_ (forward fill only, no back-fill, no stay-level
    statistics); `tests/test_pipeline.py` checks this by deleting future hours and confirming that
    past features do not change.
 4. **Arms** (strictly nested, checked in code and tests):
 
-| Arm | Features | Count |
-|---|---|---|
-| V | vital last values (8), vital rolling mean/min/max/delta over 6 h (32), Age, Gender | 42 |
-| VM | V + lab measurement-process features: never-measured, hours since last (capped 72 h), count so far (26 labs × 3) | 120 |
-| VL | V + lab last values (26) | 68 |
-| VLM | VL + the same 78 measurement-process features as VM | 146 |
-| VMn, VMh, VMc | V + one measurement-process component (never measured / hours since last / count) for all 26 labs | 68 each |
-| VMf | V + measurement-process features only for labs whose never-measured fraction differs by at most 0.20 between hospitals (label-free practice filter, `features.practice_shift_max_never_diff`) | 93 |
-| VLMf | VL + the filtered measurement-process features of VMf | 119 |
+| Arm           | Features                                                                                                                                                                                      | Count   |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| V             | vital last values (8), vital rolling mean/min/max/delta over 6 h (32), Age, Gender                                                                                                            | 42      |
+| VM            | V + lab measurement-process features: never-measured, hours since last (capped 72 h), count so far (26 labs × 3)                                                                              | 120     |
+| VL            | V + lab last values (26)                                                                                                                                                                      | 68      |
+| VLM           | VL + the same 78 measurement-process features as VM                                                                                                                                           | 146     |
+| VMn, VMh, VMc | V + one measurement-process component (never measured / hours since last / count) for all 26 labs                                                                                             | 68 each |
+| VMf           | V + measurement-process features only for labs whose never-measured fraction differs by at most 0.20 between hospitals (label-free practice filter, `features.practice_shift_max_never_diff`) | 93      |
+| VLMf          | VL + the filtered measurement-process features of VMf                                                                                                                                         | 119     |
 
 5. **Models.** Logistic regression (median imputation fit on training data, standardisation,
    unweighted, `class_weight: null` in the paper run) and XGBoost (hist; light grid over depth/min-child-weight chosen by
@@ -156,19 +163,19 @@ Tested here on Python 3.13; all pinned packages also publish wheels for Python 3
 
 ## 4. Outputs
 
-| File | Content |
-|---|---|
-| `results/data_audit.csv` | cohort and missingness audit per hospital |
-| `results/main_results.csv` | model × arm × setting × metric, estimate and 95 % CI |
-| `results/arm_differences.csv` | paired differences: `arm_within_setting`, `transfer_gap`, `gap_difference` |
-| `results/alert_burden.csv` | threshold, sensitivity, specificity, PPV, alerts/100 patient-days, median lead time, matched-rate sensitivity |
-| `results/calibration.csv` | reliability bins (`equal_width` = ECE bins; `quantile` = deciles used in Fig. 2) |
-| `results/xgb_tuning.csv` | tuning grid results and the selected setting per source hospital and arm |
-| `results/feature_group_importance.csv` | XGBoost share of total gain by feature group (VLM, full-source model) |
-| `results/run_info.json` | versions, seeds, device, thresholds, timings |
-| `figures/fig1_discrimination_by_arm.pdf` | AUROC/AUPRC by arm, internal vs transfer |
-| `figures/fig2_reliability_transfer.pdf` | reliability curves under transfer |
-| `figures/fig3_feature_group_importance.pdf` | feature-group importance per source hospital |
+| File                                        | Content                                                                                                       |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `results/data_audit.csv`                    | cohort and missingness audit per hospital                                                                     |
+| `results/main_results.csv`                  | model × arm × setting × metric, estimate and 95 % CI                                                          |
+| `results/arm_differences.csv`               | paired differences: `arm_within_setting`, `transfer_gap`, `gap_difference`                                    |
+| `results/alert_burden.csv`                  | threshold, sensitivity, specificity, PPV, alerts/100 patient-days, median lead time, matched-rate sensitivity |
+| `results/calibration.csv`                   | reliability bins (`equal_width` = ECE bins; `quantile` = deciles used in Fig. 2)                              |
+| `results/xgb_tuning.csv`                    | tuning grid results and the selected setting per source hospital and arm                                      |
+| `results/feature_group_importance.csv`      | XGBoost share of total gain by feature group (VLM, full-source model)                                         |
+| `results/run_info.json`                     | versions, seeds, device, thresholds, timings                                                                  |
+| `figures/fig1_discrimination_by_arm.pdf`    | AUROC/AUPRC by arm, internal vs transfer                                                                      |
+| `figures/fig2_reliability_transfer.pdf`     | reliability curves under transfer                                                                             |
+| `figures/fig3_feature_group_importance.pdf` | feature-group importance per source hospital                                                                  |
 
 Settings are named `internal_A`, `internal_B`, `A->B`, `B->A` (train→test).
 
@@ -211,8 +218,8 @@ Settings are named `internal_A`, `internal_B`, `A->B`, `B->A` (train→test).
 ## 6. Data and citation
 
 PhysioNet/Computing in Cardiology Challenge 2019, https://physionet.org/content/challenge-2019/1.0.0/
-(see that page for the licence and required citations). Cite Reyna et al., *Crit Care Med*
-2020;48(2):210–217, doi:10.1097/CCM.0000000000004145, and Goldberger et al., *Circulation*
+(see that page for the licence and required citations). Cite Reyna et al., _Crit Care Med_
+2020;48(2):210–217, doi:10.1097/CCM.0000000000004145, and Goldberger et al., _Circulation_
 2000;101(23):e215–e220.
 
 ## 7. Repository layout
@@ -229,7 +236,6 @@ tests/               unit tests and the synthetic-data generator (testing only)
 colab_run.ipynb      Colab notebook with the steps above
 notebooks/           Kaggle notebook of the paper run (v6)
 results/, figures/   outputs of the paper run
-paper/               LaTeX source, make_tables.py, check_numbers.py, provenance of every number
 ```
 
 ## Review round 3: time-in-ICU control arm and seed check
