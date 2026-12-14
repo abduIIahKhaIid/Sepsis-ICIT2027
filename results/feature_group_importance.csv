@@ -1,0 +1,11 @@
+source_hospital,group,share_total_gain
+A,vital_values,0.05578277924169791
+A,vital_rolling,0.16509068443593275
+A,demographics,0.017888928219826156
+A,lab_values,0.19167987391375746
+A,lab_process,0.5695577341887857
+B,vital_values,0.054600093679432464
+B,vital_rolling,0.2626306898295907
+B,demographics,0.028264599836596127
+B,lab_values,0.3079161554573631
+B,lab_process,0.3465884611970176

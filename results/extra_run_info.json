@@ -1,0 +1,16 @@
+{
+ "n_bootstrap": 1000,
+ "seed": 2027,
+ "window_h": 12,
+ "suppress_h": 6,
+ "recal_arms": [
+  "V",
+  "VL",
+  "VM",
+  "VLM",
+  "VMc",
+  "VMf"
+ ],
+ "pred_file": "/kaggle/working/v6_output/cache/predictions.npz",
+ "seconds": 1548.2344734668732
+}

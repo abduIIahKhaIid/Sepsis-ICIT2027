@@ -1,0 +1,19 @@
+# PhysioNet data are not redistributed here; download them (see README)
+data/
+results_*/
+figures_*/
+logs/
+__pycache__/
+.pytest_cache/
+*.pyc
+.ipynb_checkpoints/
+.env
+# LaTeX build files
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk
+/paper/

@@ -1,0 +1,24 @@
+{
+  "seed": 2027,
+  "n_bootstrap": 1000,
+  "xgb_device": "cuda",
+  "control_arm": "VT = V + ICULOS",
+  "seed_offsets": [
+    10000,
+    20000
+  ],
+  "seed_arms": [
+    "V",
+    "VL",
+    "VM",
+    "VMf"
+  ],
+  "timing_seconds": {
+    "control_models_s": 216.0394697189331,
+    "seed_check_s": 2045.3444893360138,
+    "bootstrap_s": 1846.7810900211334,
+    "total_s": 4125.410889625549
+  },
+  "check_max_abs_diff_estimate": 2.842170943040401e-14,
+  "check_max_abs_diff_ci_low": 5.684341886080802e-14
+}

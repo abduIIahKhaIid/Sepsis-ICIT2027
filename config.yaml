@@ -1,0 +1,85 @@
+# Configuration for the ICIT 2027 sepsis study.
+# Every random step derives its seed from `seed`.
+
+seed: 2027
+
+paths:
+  # Folder that contains training_setA/ and training_setB/ (searched recursively).
+  raw_dir: data/raw
+  cache_dir: data/cache
+  results_dir: results
+  figures_dir: figures
+
+hospitals:
+  A: training_setA
+  B: training_setB
+
+variables:
+  vitals: [HR, O2Sat, Temp, SBP, MAP, DBP, Resp, EtCO2]
+  labs: [BaseExcess, HCO3, FiO2, pH, PaCO2, SaO2, AST, BUN, Alkalinephos, Calcium,
+         Chloride, Creatinine, Bilirubin_direct, Glucose, Lactate, Magnesium, Phosphate,
+         Potassium, Bilirubin_total, TroponinI, Hct, Hgb, PTT, WBC, Fibrinogen, Platelets]
+  demographics: [Age, Gender]
+  # Not used as model inputs (see README, "Design decisions"):
+  excluded: [Unit1, Unit2, HospAdmTime, ICULOS]
+
+label:
+  # Onset = first hour with SepsisLabel = 1, plus 6 h (Challenge labelling rule).
+  onset_offset_h: 6
+  # Drop septic patients' hours at or after onset from training and evaluation,
+  # so that every evaluated hour is a pre-onset (early-warning) hour.
+  drop_post_onset_hours: true
+
+features:
+  rolling_window_h: 6          # vital rolling mean/min/max and delta over the last 6 h (incl. hour t)
+  hours_since_cap_h: 72        # hours-since-last-lab is capped; never-measured is set to the cap
+  # Measurement-process features for vitals. false = excluded from all arms (see README).
+  vital_process_features: false
+  # Label-free practice-shift filter (arms VMf, VLMf), fixed before seeing any v5 result:
+  # a lab keeps its M features only if the fraction of patients in whom it was never measured
+  # differs by at most this much between the two hospitals. Uses no outcome labels.
+  practice_shift_max_never_diff: 0.20
+
+cv:
+  n_folds: 5                   # internal patient-grouped CV within each hospital
+  tuning_folds: 3              # XGBoost tuning, source hospital only
+  inner_val_fraction: 0.10     # patients held out from the training part for early stopping
+
+models:
+  logreg:
+    C: 1.0
+    class_weight: null         # unweighted (v5); v4 used balanced, which distorts calibration
+    max_iter: 2000
+  xgboost:
+    # impute : median-impute value features (fit on training data) so arms stay strictly nested
+    # native : XGBoost's own NaN handling (lets NaN = "never measured" leak into V and VL arms)
+    missing_values: impute
+    device: auto               # auto | cpu | cuda
+    n_jobs: -1
+    n_estimators_max: 1000
+    early_stopping_rounds: 30
+    fixed:
+      learning_rate: 0.1
+      subsample: 0.8
+      colsample_bytree: 0.8
+      reg_lambda: 1.0
+      tree_method: hist
+      max_bin: 256
+    grid:                      # light tuning: chosen by mean held-out log loss
+      - {max_depth: 3, min_child_weight: 1}
+      - {max_depth: 5, min_child_weight: 5}
+      - {max_depth: 7, min_child_weight: 20}
+
+threshold:
+  target_patient_sensitivity: 0.80   # set on source-hospital out-of-fold predictions
+  run_alert_rate_matching: true      # secondary, label-free re-thresholding on the target
+
+evaluation:
+  n_bootstrap: 1000
+  ece_bins: 10
+  calibration_newton_iters_boot: 2   # Newton steps from the point estimate inside the bootstrap
+  n_jobs: 2                          # parallel bootstrap jobs (one per model x target hospital)
+
+tracking:
+  # Comet project. The API key is read from the COMET_API_KEY environment variable only.
+  comet_project: sepsis-project-shahid-mehmood

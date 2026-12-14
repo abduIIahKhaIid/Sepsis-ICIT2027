@@ -1,0 +1,44 @@
+{
+  "seed": 2027,
+  "n_bootstrap": 1000,
+  "xgb_device": "cuda",
+  "new_arms": {
+    "VTc": "VMc",
+    "VTM": "VM",
+    "VTL": "VL"
+  },
+  "contrasts": [
+    [
+      "VTc",
+      "VT"
+    ],
+    [
+      "VTM",
+      "VT"
+    ],
+    [
+      "VTL",
+      "VT"
+    ],
+    [
+      "VTc",
+      "VMc"
+    ],
+    [
+      "VTM",
+      "VM"
+    ],
+    [
+      "VTL",
+      "VL"
+    ]
+  ],
+  "timing_seconds": {
+    "models_s": 1353.6457090377808,
+    "bootstrap_s": 4005.237653017044,
+    "total_s": 5384.841859102249
+  },
+  "check_rows": 560,
+  "check_max_abs_diff_estimate": 5.684341886080802e-14,
+  "check_max_abs_diff_ci_low": 1.1368683772161603e-13
+}

@@ -1,0 +1,7 @@
+source_hospital,arm,max_depth,min_child_weight,mean_logloss,mean_best_iteration,selected
+A,VT,3,1,0.06464133264950567,58.0,True
+A,VT,5,5,0.06488068493350098,36.666666666666664,False
+A,VT,7,20,0.06481862952322863,26.0,False
+B,VT,3,1,0.04569302762540372,39.0,False
+B,VT,5,5,0.04619532045144462,38.0,False
+B,VT,7,20,0.04556344864367672,20.0,True
